@@ -15,6 +15,7 @@ import {
   FileReceiver,
   formatBytes,
   formatSpeed,
+  withTimeout,
 } from '../share.js';
 
 function pseudoRandomBytes(n, seed = 42) {
@@ -155,4 +156,12 @@ test('formatBytes and formatSpeed produce readable values', () => {
   assert.equal(formatBytes(1536), '1.5 KB');
   assert.equal(formatBytes(2 * 1024 * 1024), '2.0 MB');
   assert.equal(formatSpeed(1536), '1.5 KB/s');
+});
+
+test('withTimeout resolves fast promises and rejects stalled ones', async () => {
+  assert.equal(await withTimeout(Promise.resolve(42), 1000, 'slow'), 42);
+  await assert.rejects(
+    () => withTimeout(new Promise(() => {}), 10, 'timed out'),
+    /timed out/,
+  );
 });
