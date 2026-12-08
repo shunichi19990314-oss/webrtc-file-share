@@ -17,6 +17,7 @@ import {
   FileReceiver,
   formatBytes,
   formatSpeed,
+  withTimeout,
 } from './share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -296,12 +297,31 @@ async function runLoopbackDemo() {
     const answer = await b.createAnswer();
     await b.setLocalDescription(answer);
     await a.setRemoteDescription(answer);
-    await new Promise((resolve) => {
+    // Fail fast instead of hanging: in environments where ICE is blocked
+    // (e.g. some datacenter/VPN networks) the channel never opens.
+    const channelOpen = new Promise((resolve, reject) => {
+      const onIce = () => {
+        if (a.iceConnectionState === 'failed' || b.iceConnectionState === 'failed') {
+          reject(new Error('ICE connection failed — WebRTC appears to be blocked in this environment'));
+        }
+      };
+      a.oniceconnectionstatechange = onIce;
+      b.oniceconnectionstatechange = onIce;
       dc.onopen = resolve;
+      dc.onerror = () => reject(new Error('DataChannel error'));
     });
+    await withTimeout(
+      channelOpen,
+      20000,
+      'Timed out waiting for the data channel to open — WebRTC may be blocked in this environment (try a regular browser)',
+    );
     dc.send(JSON.stringify(meta));
     for (const chunk of splitIntoChunks(bytes)) dc.send(packChunk(chunk.index, chunk.data));
-    const { ok, bytes: back } = await done;
+    const { ok, bytes: back } = await withTimeout(
+      done,
+      30000,
+      'Timed out waiting for the file transfer to finish',
+    );
     const secs = (performance.now() - startedAt) / 1000;
     const identical = back.length === bytes.length && back.every((v, i) => v === bytes[i]);
     els.loopbackResult.textContent = ok && identical
