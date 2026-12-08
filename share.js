@@ -192,3 +192,16 @@ export function formatBytes(n) {
 export function formatSpeed(bytesPerSecond) {
   return `${formatBytes(bytesPerSecond)}/s`;
 }
+
+/**
+ * Race a promise against a timeout. The timeout rejects with `message` so a
+ * stalled WebRTC step (e.g. a DataChannel that never opens because ICE is
+ * blocked in this environment) fails loudly instead of hanging forever.
+ */
+export function withTimeout(promise, ms, message) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
