@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebRTC File Share — serverless P2P file transfer in the browser</title>
+<meta name="description" content="Send files directly between two browsers over WebRTC. No server, no upload, no sign-up — connection codes are copy-pasted by hand.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>WebRTC File Share</h1>
+  <p class="tagline" data-i18n="tagline">Send files straight from one browser to another. No server, no upload, no account.</p>
+  <button id="lang-toggle" class="lang" type="button">日本語</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2 data-i18n="howTitle">How it works</h2>
+    <ol class="steps">
+      <li data-i18n="step1">Browser A clicks <b>Create offer</b> and sends the code to browser B (chat, email, anything).</li>
+      <li data-i18n="step2">Browser B pastes the code, clicks <b>Create answer</b>, and sends the answer code back.</li>
+      <li data-i18n="step3">Browser A pastes the answer and clicks <b>Connect</b>. Files then flow peer-to-peer over an encrypted DataChannel — nothing ever touches a server.</li>
+    </ol>
+    <p class="note" data-i18n="howNote">Both browsers need to be on the same network (or otherwise reachable to each other). No TURN/STUN server is used, on purpose: this demo is 100% serverless.</p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="connTitle">1. Connect</h2>
+    <p><span data-i18n="statusLabel">Status:</span> <strong id="status">Not connected</strong></p>
+    <div class="btn-row">
+      <button id="create-offer" type="button" data-i18n="createOffer">Create offer</button>
+      <button id="create-answer" type="button" data-i18n="createAnswer">Create answer</button>
+      <button id="connect-btn" type="button" data-i18n="connect">Connect</button>
+      <button id="disconnect-btn" type="button" disabled data-i18n="disconnect">Disconnect</button>
+    </div>
+    <label for="local-code" data-i18n="localLabel">Your code (copy this to the other browser)</label>
+    <textarea id="local-code" rows="4" readonly data-i18n-ph="localPh" placeholder="Your offer / answer code appears here"></textarea>
+    <label for="remote-code" data-i18n="remoteLabel">Code from the other browser (paste it here)</label>
+    <textarea id="remote-code" rows="4" data-i18n-ph="remotePh" placeholder="Paste the other browser's code here"></textarea>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="sendTitle">2. Send files</h2>
+    <div id="drop-zone" class="drop" tabindex="0" role="button" data-i18n="drop">Drop files here, or click to choose</div>
+    <input id="file-input" type="file" multiple hidden>
+    <div id="send-list"></div>
+    <h3 data-i18n="recvTitle">Received files</h3>
+    <div id="recv-list"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="demoTitle">Try it without a second device — loopback demo</h2>
+    <p data-i18n="demoText">This opens two real RTCPeerConnections inside this page and sends a generated 256 KiB file through them, then verifies every byte with SHA-256. It proves the whole transfer pipeline works, with no second browser needed.</p>
+    <button id="loopback-btn" type="button" data-i18n="demoBtn">Run loopback demo</button>
+    <p id="loopback-result" class="demo-result"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="logTitle">Log</h2>
+    <div id="log" class="log"></div>
+  </section>
+</main>
+
+<footer>
+  <p><a href="https://github.com/shunichi19990314-oss/webrtc-file-share">webrtc-file-share</a> · MIT License · <span data-i18n="footer">Files are transferred peer-to-peer and never uploaded anywhere.</span></p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
