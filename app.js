@@ -18,7 +18,7 @@ import {
   formatBytes,
   formatSpeed,
   withTimeout,
-} from './share.js';
+} from './share.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const els = {
